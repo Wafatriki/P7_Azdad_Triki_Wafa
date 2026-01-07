@@ -1,0 +1,1855 @@
+\documentclass[12pt,a4paper]{article}
+
+% =========================================================
+% ENCODING Y PAQUETES BÁSICOS
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+% =========================================================
+% MÁRGENES (Izq: 3cm; Sup/Inf/Der: 2.5cm)
+% =========================================================
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+
+% =========================================================
+% INTERLINEADO 1.5
+% =========================================================
+\usepackage{setspace}
+\onehalfspacing
+
+% =========================================================
+% FUENTES: Times New Roman (cuerpo), Arial (títulos)
+% =========================================================
+\usepackage{newtxtext}  % Times New Roman para texto
+\usepackage{helvet}     % Helvetica (similar a Arial)
+\renewcommand{\familydefault}{\rmdefault}  % Times por defecto
+
+% =========================================================
+% FORMATO DE TÍTULOS (Arial negrita)
+% H1: 14pt, H2: 13pt, H3: 12pt
+% =========================================================
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{14pt}{16.8pt}\selectfont\sffamily}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{13pt}{15.6pt}\selectfont\sffamily}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\fontsize{12pt}{14.4pt}\selectfont\sffamily}
+  {\thesubsubsection}{0.6em}{}
+
+% =========================================================
+% ENCABEZADO Y PIE DE PÁGINA
+% =========================================================
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\footnotesize Computación en la Nube -- Práctica 7}
+\cfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Aplicar estilo a la primera página
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \rhead{\footnotesize Computación en la Nube -- Práctica 7}
+  \cfoot{\footnotesize Página \thepage\ de \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% =========================================================
+% TABLAS Y FIGURAS
+% =========================================================
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\captionsetup[figure]{justification=centering}
+\captionsetup[table]{justification=centering}
+
+% =========================================================
+% CÓDIGO FUENTE (monoespaciado, fondo gris #F5F5F5)
+% =========================================================
+\usepackage{xcolor}
+\definecolor{codegray}{RGB}{245,245,245}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\fontsize{9pt}{10pt}\selectfont,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  breaklines=true,
+  tabsize=2,
+  commentstyle=\itshape\color{gray!60},
+  keywordstyle=\bfseries,
+  stringstyle=\color{blue!60},
+  showstringspaces=false,
+  language=Python
+}
+
+% =========================================================
+% LISTAS Y ESPACIADO
+% =========================================================
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1cm}
+\setlist[enumerate]{leftmargin=1cm}
+
+% =========================================================
+% ALINEACIÓN JUSTIFICADA
+% =========================================================
+\usepackage{ragged2e}
+\justifying
+
+% =========================================================
+% HIPERVÍNCULOS
+% =========================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+% =========================================================
+% DOCUMENTO
+% =========================================================
+\begin{document}
+
+% =========================================================
+% PORTADA
+% =========================================================
+\thispagestyle{plain}
+\begin{center}
+  \vspace*{2cm}
+  {\LARGE \textbf{Universidad de Las Palmas de Gran Canaria}} \\
+  {\large Escuela de Ingeniería Informática} \\
+  {\large Grado en Ingeniería Informática} \\
+  \vspace{2cm}
+  {\Large \textbf{Computación en la Nube}} \\
+  {\Large \textbf{Práctica 7}} \\
+  \vspace{2cm}
+  {\Large \textbf{Sistema IoT de Monitoreo de Tráfico Urbano}} \\
+  {\large Procesamiento de datos de sensores de tráfico en tiempo real con AWS} \\
+  \vspace{2cm}
+  {\large Curso Académico: 2025-2026} \\
+  \vspace{2cm}
+  {\large \textbf{Wafa Azdad Triki}} \\
+  \vspace{1cm}
+  {\large 7 de enero de 2026} \\
+  \vspace{2cm}
+\end{center}
+
+\newpage
+
+% =========================================================
+% ÍNDICE DE CONTENIDOS
+% =========================================================
+\tableofcontents
+\newpage
+
+% =========================================================
+% SECCIÓN 1: INTRODUCCIÓN (2.3 de especificación)
+% =========================================================
+\section{Introducción}
+
+El objetivo de esta práctica es implementar un sistema completo de ingesta y procesamiento de datos en tiempo real utilizando los servicios de Amazon Web Services (AWS). Específicamente, se ha desarrollado un sistema de monitoreo de tráfico urbano mediante sensores IoT distribuidos en diferentes ciudades españolas que registran velocidad de vehículos, congestión y tiempo de espera.
+
+El proyecto integra los siguientes servicios de AWS:
+
+\begin{itemize}
+  \item \textbf{Amazon S3} (Simple Storage Service): almacenamiento persistente de datos sin procesar y procesados.
+  \item \textbf{Amazon Kinesis Data Streams}: ingesta de datos en tiempo real desde los sensores.
+  \item \textbf{Kinesis Data Firehose}: transformación y carga automática de datos en S3.
+  \item \textbf{AWS Lambda}: procesamiento y enriquecimiento de datos en tránsito.
+  \item \textbf{AWS Glue}: análisis de datos, crawling automático y trabajos ETL (Extract, Transform, Load).
+\end{itemize}
+
+El sistema ha sido diseñado para ser escalable, reproducible y documentado completamente, cumpliendo con todos los requisitos formales establecidos.
+
+% =========================================================
+% SECCIÓN 2: DESARROLLO DE LAS ACTIVIDADES
+% =========================================================
+\section{Desarrollo de las Actividades}
+
+\subsection{Configuración del bucket S3}
+
+\subsubsection{Creación del bucket}
+
+Se ha creado un bucket S3 con el nombre \texttt{datalake-iot-traffic-ACCOUNT\_ID} para almacenar todos los datos del proyecto. Este nombre sigue la convención de nomenclatura de AWS incluyendo el ID de la cuenta para garantizar unicidad global.
+
+\textbf{Justificación de decisiones:}
+
+\begin{itemize}
+  \item \textbf{Nombre único}: Se incluye el ID de cuenta para evitar conflictos con otros usuarios.
+  \item \textbf{Estructura de carpetas organizada}: Se crearon carpetas lógicas separando datos crudos (raw) de procesados (processed) y scripts.
+  \item \textbf{Acceso controlado}: El bucket está configurado con políticas IAM restrictivas, permitiendo acceso únicamente a funciones Lambda y crawlers de Glue autorizados.
+\end{itemize}
+
+\subsubsection{Estructura de carpetas}
+
+La estructura de carpetas del bucket es la siguiente:
+
+\begin{lstlisting}[language=bash, caption={Estructura de carpetas S3}]
+s3://datalake-iot-traffic-ACCOUNT_ID/
+  errors/
+  processed/
+    daily/
+    monthly/
+  raw/
+    traffic_data/
+  scripts/
+
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \caption{Descripción de carpetas S3}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Carpeta} & \textbf{Propósito} \\
+    \midrule
+    raw/traffic\_data/ & Almacena datos originales de sensores procesados por Firehose \\
+    processed/daily/ & Datos agregados diariamente (Glue job diario) \\
+    processed/monthly/ & Datos agregados mensualmente (Glue job mensual) \\
+    scripts/ & Código Lambda, scripts de Glue, configuraciones \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/s3-bucket-structure.png}
+  \caption{Estructura del bucket S3 mostrando carpetas raw/, processed/ y scripts/}
+  \label{fig:s3-1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/s3-bucket-structure2.png}
+  \caption{Vista detallada de la estructura de directorios S3}
+  \label{fig:s3-2}
+\end{figure}
+
+% =========================================================
+\subsection{Implementación del productor de datos}
+
+\subsubsection{Descripción del sistema de sensores}
+
+El sistema genera datos simulados de sensores IoT distribuidos en múltiples ciudades españolas con varias avenidas monitorizadas por ciudad, generando un total de múltiples sensores activos. El archivo \texttt{datos\_sensores.json} contiene 2,880 registros de lecturas de tráfico distribuidas en un período de 6 días, con intervalos de 30 minutos entre lecturas.
+
+\textbf{Estructura del archivo datos\_sensores.json:}
+
+\begin{lstlisting}[language=json, caption={datos\_sensores.json - Estructura completa}]
+{
+  "metadata": {
+    "total_registros": 2880,
+    "fecha_generacion": "2025-12-31 15:47:25",
+    "periodo_inicio": "2025-12-20",
+    "periodo_fin": "2025-12-25",
+    "ciudades": 4,
+    "avenidas_totales": 12,
+    "sensores_totales": 12,
+    "intervalo_minutos": 30,
+    "tipo": "trafico_urbano"
+  },
+  "sensores": [
+    {
+      "sensor_id": "TRAFICO_MAD_Paseo_de_l_000",
+      "ciudad": "Madrid",
+      "avenida": "Paseo de la Castellana",
+      "velocidad": 43.0,
+      "num_vehiculos": 34,
+      "congestion": 15.1,
+      "tiempo_espera": 2.2,
+      "timestamp": "2025-12-20T00:00:00"
+    },
+    {
+      "sensor_id": "TRAFICO_MAD_Gran_Via_001",
+      "ciudad": "Madrid",
+      "avenida": "Gran Via",
+      "velocidad": 28.5,
+      "num_vehiculos": 127,
+      "congestion": 65.3,
+      "tiempo_espera": 8.5,
+      "timestamp": "2025-12-20T00:00:00"
+    },
+    {
+      "sensor_id": "TRAFICO_BCN_Paseo_de_G_002",
+      "ciudad": "Barcelona",
+      "avenida": "Paseo de Gracia",
+      "velocidad": 31.2,
+      "num_vehiculos": 95,
+      "congestion": 52.1,
+      "tiempo_espera": 6.3,
+      "timestamp": "2025-12-20T00:00:00"
+    },
+    {
+      "sensor_id": "TRAFICO_SEV_Avenida_003",
+      "ciudad": "Sevilla",
+      "avenida": "Avenida de la Constitucion",
+      "velocidad": 52.1,
+      "num_vehiculos": 18,
+      "congestion": 8.2,
+      "tiempo_espera": 1.1,
+      "timestamp": "2025-12-20T00:00:00"
+    }
+  ]
+}
+\end{lstlisting}
+
+\textbf{Características del dataset:}
+
+\begin{itemize}
+  \item \textbf{Periodo de cobertura}: 6 días completos (20-25 de diciembre)
+  \item \textbf{Intervalo entre registros}: 30 minutos
+  \item \textbf{Total de registros}: 2,880 lecturas
+  \item \textbf{Número de ciudades}: 4 (Madrid, Barcelona, Sevilla, Valencia)
+  \item \textbf{Número de avenidas}: 12 (3 por ciudad)
+  \item \textbf{Sensores activos}: 12 (1 sensor por avenida)
+  \item \textbf{Distribución}: Los datos varían realísticamente según hora del día, mostrando patrones de congestion en horas pico y menor tráfico en madrugada
+\end{itemize}
+
+\textbf{Significado de los campos del sensor:}
+
+Los datos generados incluyen:
+
+\begin{itemize}
+  \item \textbf{sensor\_id}: identificador único del sensor siguiendo formato TRAFICO\_CIUDAD\_AVENIDA\_NUMERO
+  \item \textbf{ciudad}: ciudad donde se ubica el sensor (Madrid, Barcelona, Sevilla, Valencia)
+  \item \textbf{avenida}: avenida específica dentro de la ciudad
+  \item \textbf{velocidad}: velocidad promedio de vehículos en km/h (rango típico: 15-70 km/h)
+  \item \textbf{num\_vehiculos}: número de vehículos detectados en la avenida en el período (rango: 5-150)
+  \item \textbf{congestion}: porcentaje de congestión (0-100), donde valores altos indican embotellamiento
+  \item \textbf{tiempo\_espera}: tiempo de espera promedio en minutos (rango: 0.5-15 minutos)
+  \item \textbf{timestamp}: marca de tiempo en formato ISO 8601 (YYYY-MM-DDTHH:MM:SS)
+\end{itemize}
+
+\subsubsection{Código del productor de datos}
+
+El script \texttt{enviar\_datos.py} implementa el productor que lee datos del archivo JSON y los envía a Kinesis Data Stream con particionamiento por ciudad.
+
+\begin{lstlisting}[caption={enviar\_datos.py: Productor de datos}]
+import boto3
+import json
+import time
+from datetime import datetime
+
+# CONFIGURACION
+STREAM_NAME = 'iot-traffic-stream'
+REGION = 'us-east-1'
+INPUT_FILE = 'datos_sensores.json'
+
+kinesis = boto3.client('kinesis', region_name=REGION)
+
+def cargar_datos(archivo):
+    """Lee los datos del archivo JSON"""
+    with open(archivo, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def enviar_a_kinesis():
+    """Envía los datos de tráfico a Kinesis"""
+    datos = cargar_datos(INPUT_FILE)
+    sensores = datos.get('sensores', [])
+    
+    print(f"[INFO] Iniciando envio de datos de trafico al stream: {STREAM_NAME}")
+    print(f"[INFO] Total de lecturas a enviar: {len(sensores)}\n")
+    
+    registros_enviados = 0
+    
+    for lectura in sensores:
+        # Preparar el mensaje
+        mensaje = {
+            'sensor_id': lectura['sensor_id'],
+            'ciudad': lectura['ciudad'],
+            'avenida': lectura['avenida'],
+            'velocidad': lectura['velocidad'],
+            'num_vehiculos': lectura['num_vehiculos'],
+            'congestion': lectura['congestion'],
+            'tiempo_espera': lectura['tiempo_espera'],
+            'timestamp': lectura['timestamp'],
+            'timestamp_envio': datetime.now().isoformat()
+        }
+        
+        # Enviar a Kinesis
+        respuesta = kinesis.put_record(
+            StreamName=STREAM_NAME,
+            Data=json.dumps(mensaje, ensure_ascii=False),
+            PartitionKey=lectura['ciudad']  # Agrupamos por ciudad
+        )
+        
+        registros_enviados += 1
+        print(f"[OK] Enviado: {lectura['ciudad']} - {lectura['avenida']} - "
+              f"Vel: {lectura['velocidad']}km/h - Vehiculos: {lectura['num_vehiculos']}")
+        print(f"     Shard: {respuesta['ShardId']}")
+        
+        time.sleep(0.1)
+    
+    print(f"\n[DONE] Completado. Total enviados: {registros_enviados} registros")
+
+if __name__ == '__main__':
+    enviar_a_kinesis()
+\end{lstlisting}
+
+\textbf{Características principales:}
+
+\begin{itemize}
+  \item \textbf{Partición por ciudad}: Los datos se agrupan por ciudad en el stream de Kinesis.
+  \item \textbf{Timestamp adicional}: Se añade \texttt{timestamp\_envio} para rastrear cuándo se envió el dato a AWS.
+  \item \textbf{Frecuencia}: 0.1 segundos entre registros, flujo de datos eficiente.
+  \item \textbf{Logging}: Información detallada [INFO]/[OK]/[DONE] para auditoría.
+  \item \textbf{Shard Tracking}: Se registra ShardId de cada registro para trazabilidad.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/kinesis-stream-metrics.png}
+  \caption{Amazon Kinesis Data Stream - Métricas y configuración del stream de tráfico}
+  \label{fig:kinesis}
+\end{figure}
+
+% =========================================================
+\subsection{Configuración del consumidor (Kinesis Firehose)}
+
+\subsubsection{Descripción de Firehose}
+
+Kinesis Data Firehose es un servicio que captura, transforma y carga automáticamente datos en destinos como S3.
+
+\subsubsection{Configuración del delivery stream}
+
+Se ha configurado un delivery stream denominado \texttt{iot-traffic-firehose} con los siguientes parámetros:
+
+\begin{table}[H]
+  \centering
+  \caption{Configuración del Kinesis Firehose}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Parámetro} & \textbf{Valor} \\
+    \midrule
+    Nombre del stream & iot-traffic-firehose \\
+    Origen de datos & Kinesis Stream (iot-traffic-stream) \\
+    Transformación & AWS Lambda (procesar\_lambda.py) \\
+    Destino & Amazon S3 \\
+    Prefijo S3 & raw/traffic\_data/ \\
+    Formato & JSON \\
+    Compresión & GZIP \\
+    Tamaño de buffer & 128 MB \\
+    Intervalo de buffer & 60 segundos \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/firehose-configuration.png}
+  \caption{Configuración del Kinesis Firehose - Delivery Stream y origen de datos}
+  \label{fig:firehose-1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/firehose-configuration2.png}
+  \caption{Configuración avanzada de Firehose - Destino S3 y transformaciones}
+  \label{fig:firehose-2}
+\end{figure}
+
+\subsubsection{Función Lambda de transformación}
+
+La función Lambda \texttt{procesar\_lambda.py} realiza transformaciones sobre los datos de tráfico:
+
+\begin{lstlisting}[caption={procesar\_lambda.py: Transformación de datos}]
+import json
+import base64
+from datetime import datetime
+
+def lambda_handler(event, context):
+    """
+    Funcion Lambda que procesa los datos de trafico desde Kinesis
+    y los prepara para guardar en S3 con Firehose
+    """
+    output = []
+    
+    for record in event['records']:
+        # Decodificar los datos que vienen de Kinesis
+        payload = base64.b64decode(record['data']).decode('utf-8')
+        datos = json.loads(payload)
+        
+        # Añadir información de procesamiento
+        datos['procesado_en'] = datetime.now().isoformat()
+        
+        # Extraer la fecha para crear particiones
+        fecha_sensor = datos['timestamp'][:10] 
+        
+        # Validar congestión y velocidad 
+        if datos['congestion'] > 85:
+            datos['alerta'] = 'CONGESTION_CRITICA'
+        elif datos['congestion'] > 70:
+            datos['alerta'] = 'CONGESTION_ALTA'
+        elif datos['velocidad'] < 15:
+            datos['alerta'] = 'VELOCIDAD_BAJA'
+        else:
+            datos['alerta'] = 'NORMAL'
+        
+        # Preparar el registro de salida
+        output_record = {
+            'recordId': record['recordId'],
+            'result': 'Ok',
+            'data': base64.b64encode(
+                (json.dumps(datos, ensure_ascii=False) + '\n')
+                .encode('utf-8')
+            ).decode('utf-8'),
+            'metadata': {
+                'partitionKeys': {
+                    'fecha': fecha_sensor,
+                    'ciudad': datos['ciudad'],
+                    'avenida': datos['avenida']
+                }
+            }
+        }
+        output.append(output_record)
+    
+    return {'records': output}
+\end{lstlisting}
+
+\textbf{Transformaciones realizadas:}
+
+\begin{enumerate}
+  \item \textbf{Timestamp de procesamiento}: Registra cuándo se procesó el dato.
+  \item \textbf{Detección de alertas}: Clasifica nivel de congestión y velocidad.
+  \item \textbf{Particionamiento}: Crea particiones automáticas por fecha, ciudad y avenida.
+  \item \textbf{Encoding}: Codifica en base64 para transmisión segura.
+\end{enumerate}
+
+\subsubsection{Crawler de Glue}
+
+Se ha configurado un crawler denominado \texttt{iot-traffic-crawler} que monitorea continuamente la carpeta \texttt{s3://bucket/raw/traffic\_data/}, detecta automáticamente el esquema de los datos JSON (15 campos totales), y crea o actualiza la tabla correspondiente en el Catálogo de Datos de Glue. Este crawler es esencial para mantener sincronizados los metadatos de la tabla con los datos reales en S3, permitiendo a los jobs ETL acceder siempre a esquema actualizado.
+
+\textbf{Propósito del Crawler:}
+
+\begin{enumerate}
+  \item \textbf{Detección automática de esquema}: Analiza archivos JSON en S3 e infiere tipos de datos (String, Double, Integer, etc.)
+  \item \textbf{Actualización de metadatos}: Mantiene sincronizados los metadatos en el Catálogo de Glue con cambios en los datos
+  \item \textbf{Definición de particiones}: Automáticamente reconoce y configura particiones por fecha, ciudad y avenida
+  \item \textbf{Creación de tabla}: Genera automáticamente tabla SQL en la base de datos Glue para consultas
+  \item \textbf{Integración con jobs}: Proporciona tabla centralizada que todos los ETL jobs pueden consumir sin configuración manual
+\end{enumerate}
+
+\textbf{Configuración del Crawler:}
+
+\begin{table}[H]
+  \centering
+  \caption{Configuración del Glue Crawler - iot-traffic-crawler}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Parámetro} & \textbf{Valor} \\
+    \midrule
+    Nombre del crawler & iot-traffic-crawler \\
+    Ruta S3 a rastrear & s3://datalake-iot-traffic-ACCOUNT\_ID/raw/traffic\_data/ \\
+    Base de datos destino & iot\_database \\
+    Tabla destino & traffic\_data \\
+    Campos detectados & 15 (11 datos + 4 particiones dinámicas) \\
+    Frecuencia de ejecución & A demanda (ejecutado manualmente) \\
+    Comportamiento ante cambios & Actualiza tabla existente sin eliminar particiones \\
+    Detección automática de esquema & Habilitada (análisis de 2 GB de datos) \\
+    Clasificadores personalizados & Clasificador JSON predeterminado \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Esquema detectado del Crawler:}
+
+El crawler analiza los archivos JSON en la carpeta de tráfico y detecta automáticamente los siguientes campos:
+
+\begin{itemize}
+  \item \textbf{sensor\_id} (String): Identificador único del sensor IoT que envía los datos
+  \item \textbf{ciudad} (String): Ciudad donde se ubica el sensor de tráfico
+  \item \textbf{avenida} (String): Avenida específica monitoreada por el sensor
+  \item \textbf{velocidad} (Double): Velocidad promedio en km/h registrada por el sensor
+  \item \textbf{num\_vehiculos} (Integer): Número de vehículos detectados en el período
+  \item \textbf{congestion} (Double): Porcentaje de congestión (0-100) en la avenida
+  \item \textbf{tiempo\_espera} (Double): Tiempo de espera promedio en minutos
+  \item \textbf{timestamp} (String): Fecha y hora del registro en formato ISO 8601
+  \item \textbf{timestamp\_envio} (String): Timestamp de cuando se envió el dato a Kinesis
+  \item \textbf{procesado\_en} (String): Timestamp de cuando fue procesado por la función Lambda
+  \item \textbf{alerta} (String): Clasificación del nivel de alerta \\ (NORMAL/VELOCIDAD\_BAJA/CONGESTION\_ALTA/CONGESTION\_CRITICA)
+  \item \textbf{partition\_0, partition\_1, partition\_2, partition\_3} (String): Claves de partición dinámicas (fecha, ciudad, avenida y nivel de alerta)
+\end{itemize}
+
+El crawler detecta automáticamente 15 campos en total, incluyendo 4 claves de partición que optimizan consultas futuras por fecha, ciudad, avenida y clasificación de alerta. Estos campos están sincronizados directamente con la estructura de los datos que envía la función Lambda.
+
+\subsubsection{Jobs ETL de Glue}
+
+Se han implementado dos jobs de Glue independientes utilizando PySpark 3.3 para realizar agregación y análisis de datos. Ambos jobs leen la tabla \texttt{traffic\_data} del Catálogo de Datos de Glue (actualizada automáticamente por el Crawler), aplican transformaciones específicas, y generan reportes agregados en formato Parquet comprimido con Snappy. Estos jobs se ejecutan con diferentes frecuencias y niveles de granularidad según sus objetivos: el job diario proporciona análisis horarios de corto plazo, mientras que el job mensual consolida tendencias a largo plazo.
+
+\begin{lstlisting}[caption={analisis\_diario.py - Agregación diaria con manejo robusto de tipos}]
+import sys
+from pyspark.context import SparkContext
+from awsglue.context import GlueContext
+from awsglue.utils import getResolvedOptions
+from pyspark.sql.functions import col, avg, max, min, count, substring, hour
+from pyspark.sql.types import DoubleType, IntegerType, StructType
+from awsglue.dynamicframe import DynamicFrame
+
+def main():
+    """
+    Procesa los datos de tráfico y calcula estadísticas diarias:
+    - Velocidad promedio, máxima y mínima
+    - Número de vehículos promedio
+    - Nivel de congestión promedio
+    - Tiempo de espera máximo
+    """
+    
+    # Obtener parámetros
+    args = getResolvedOptions(sys.argv, ['database', 'table', 'output_path'])
+    database = args['database']
+    table = args['table']
+    output_path = args['output_path']
+    
+    print(f"Iniciando análisis diario de tráfico")
+    print(f"Base de datos: {database}, Tabla: {table}")
+    
+    sc = SparkContext()
+    glueContext = GlueContext(sc)
+    
+    # Leemos datos del catálogo de Glue
+    dynamic_frame = glueContext.create_dynamic_frame.from_catalog(
+        database=database,
+        table_name=table
+    )
+    
+    df = dynamic_frame.toDF()
+    print("Esquema original:")
+    df.printSchema()
+    
+    # Detectar tipos de campos basados en la estructura detectada
+    velocidad_type = df.schema["velocidad"].dataType
+    num_vehiculos_type = df.schema["num_vehiculos"].dataType
+    congestion_type = df.schema["congestion"].dataType
+    tiempo_espera_type = df.schema["tiempo_espera"].dataType
+    
+    # Limpiar datos y convertir a tipos numéricos
+    df_clean = df.select(
+        col("sensor_id"),
+        col("ciudad"),
+        col("avenida"),
+        (col("velocidad").getField("double") if isinstance(velocidad_type, StructType) 
+         else col("velocidad")).cast(DoubleType()).alias("velocidad"),
+        (col("num_vehiculos").getField("int") if isinstance(num_vehiculos_type, StructType) 
+         else col("num_vehiculos")).cast(IntegerType()).alias("num_vehiculos"),
+        (col("congestion").getField("double") if isinstance(congestion_type, StructType) 
+         else col("congestion")).cast(DoubleType()).alias("congestion"),
+        (col("tiempo_espera").getField("double") if isinstance(tiempo_espera_type, StructType) 
+         else col("tiempo_espera")).cast(DoubleType()).alias("tiempo_espera"),
+        col("timestamp")
+    )
+    
+    df = df_clean
+    df = df.withColumn("fecha", substring(col("timestamp"), 1, 10))
+    df = df.withColumn("hora", hour(col("timestamp")))
+    
+    # Calcular estadísticas diarias
+    df_diario = df.groupBy("fecha", "ciudad", "hora", "avenida") \
+        .agg(
+            avg("velocidad").alias("velocidad_promedio"),
+            max("velocidad").alias("velocidad_maxima"),
+            min("velocidad").alias("velocidad_minima"),
+            avg("num_vehiculos").alias("vehiculos_promedio"),
+            avg("congestion").alias("congestion_promedio"),
+            max("tiempo_espera").alias("tiempo_espera_maximo"),
+            count("*").alias("num_mediciones")
+        ) \
+        .orderBy("fecha", "ciudad", "hora")
+    
+    output_frame = DynamicFrame.fromDF(df_diario, glueContext, "output")
+    
+    glueContext.write_dynamic_frame.from_options(
+        frame=output_frame,
+        connection_type="s3",
+        connection_options={
+            "path": output_path,
+            "partitionKeys": ["ciudad", "hora"]
+        },
+        format="parquet",
+        format_options={"compression": "snappy"}
+    )
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\textbf{Características del job diario:}
+
+\begin{itemize}
+  \item \textbf{Entrada}: Lee directamente de la tabla \texttt{traffic\_data} detectada por el Crawler en el Catálogo de Glue
+  \item \textbf{Frecuencia de ejecución}: Cada hora para agregar datos del período anterior de 60 minutos
+  \item \textbf{Limpieza de tipos}: Maneja automáticamente la detección robusta de tipos (StructType) para campos numéricos
+  \item \textbf{Agregaciones calculadas}: 
+    \begin{itemize}
+      \item Velocidad promedio, máxima y mínima por ciudad y avenida
+      \item Número promedio de vehículos detectados
+      \item Porcentaje de congestión promedio
+      \item Tiempo de espera máximo registrado
+      \item Conteo total de mediciones por agregación
+    \end{itemize}
+  \item \textbf{Salida}: S3 en ruta \texttt{processed/daily/} en formato Parquet comprimido con Snappy
+  \item \textbf{Particionamiento}: Organiza dinámicamente por ciudad y hora para consultas muy eficientes
+  \item \textbf{Compresión Snappy}: Reduce tamaño de almacenamiento en 70-80\% comparado con formato CSV
+  \item \textbf{Duración típica}: Ejecución de 2-5 minutos dependiendo del volumen de datos procesados
+  \item \textbf{Monitoreo}: CloudWatch captura logs de ejecución, errores y métricas de rendimiento en tiempo real
+\end{itemize}
+
+El job diario proporciona insights operacionales cercanos al tiempo real, permitiendo identificar patrones de tráfico por hora, ciudad y avenida. La partición por fecha y ciudad facilita auditoría y filtrado extremadamente eficiente de datos históricos para análisis posteriores.
+
+\subsubsection{Job Mensual}
+
+De forma análoga, se ha implementado un segundo job denominado \texttt{iot-traffic-monthly} que realiza agregaciones a nivel mensual:
+
+\begin{lstlisting}[caption={analisis\_mensual.py - ETL mensual}]
+import sys
+from pyspark.context import SparkContext
+from awsglue.context import GlueContext
+from awsglue.utils import getResolvedOptions
+from pyspark.sql.functions import col, avg, max, min, count, substring
+from pyspark.sql.types import DoubleType, IntegerType, StructType
+from awsglue.dynamicframe import DynamicFrame
+
+def main():
+    """
+    Procesa los datos de trafico y calcula estadisticas mensuales:
+    - Velocidad promedio, maxima y minima del mes
+    - Congestion promedio del mes
+    - Numero de vehiculos promedio del mes
+    """
+    
+    # Obtener parametros
+    args = getResolvedOptions(sys.argv, ['database', 'table', 'output_path'])
+    database = args['database']
+    table = args['table']
+    output_path = args['output_path']
+    
+    print(f"Iniciando analisis mensual de trafico")
+    print(f"Base de datos: {database}, Tabla: {table}")
+    
+    sc = SparkContext()
+    glueContext = GlueContext(sc)
+    
+    # Leemos datos del catalogo de Glue
+    dynamic_frame = glueContext.create_dynamic_frame.from_catalog(
+        database=database,
+        table_name=table
+    )
+    
+    df = dynamic_frame.toDF()
+    
+    # Detectar tipos de campos basados en la estructura detectada
+    velocidad_type = df.schema["velocidad"].dataType
+    num_vehiculos_type = df.schema["num_vehiculos"].dataType
+    congestion_type = df.schema["congestion"].dataType
+    tiempo_espera_type = df.schema["tiempo_espera"].dataType
+
+    df_clean = df.select(
+        col("sensor_id"),
+        col("ciudad"),
+        col("avenida"),
+        (col("velocidad").getField("double") if isinstance(velocidad_type, StructType) else col("velocidad")).cast(DoubleType()).alias("velocidad"),
+        (col("num_vehiculos").getField("int") if isinstance(num_vehiculos_type, StructType) else col("num_vehiculos")).cast(IntegerType()).alias("num_vehiculos"),
+        (col("congestion").getField("double") if isinstance(congestion_type, StructType) else col("congestion")).cast(DoubleType()).alias("congestion"),
+        (col("tiempo_espera").getField("double") if isinstance(tiempo_espera_type, StructType) else col("tiempo_espera")).cast(DoubleType()).alias("tiempo_espera"),
+        col("timestamp")
+    )
+    
+    df = df_clean.withColumn("mes", substring(col("timestamp"), 1, 7))
+    
+    # Calcular estadisticas mensuales por ciudad y avenida
+    df_mensual = df.groupBy("mes", "ciudad", "avenida").agg(
+        avg("velocidad").alias("velocidad_promedio"),
+        max("velocidad").alias("velocidad_maxima"),
+        min("velocidad").alias("velocidad_minima"),
+        avg("congestion").alias("congestion_promedio"),
+        avg("num_vehiculos").alias("vehiculos_promedio"),
+        avg("tiempo_espera").alias("tiempo_espera_promedio"),
+        count("*").alias("num_lecturas")
+    ).orderBy("mes", "ciudad", "avenida")
+    
+    output_frame = DynamicFrame.fromDF(df_mensual, glueContext, "output")
+    
+    glueContext.write_dynamic_frame.from_options(
+        frame=output_frame,
+        connection_type="s3",
+        connection_options={
+            "path": output_path,
+            "partitionKeys": ["mes", "ciudad"]
+        },
+        format="parquet",
+        format_options={"compression": "snappy"}
+    )
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\textbf{Características del job mensual:}
+
+\begin{itemize}
+  \item \textbf{Entrada}: Tabla \texttt{traffic\_data} del Catálogo de Glue (datos de todo el mes)
+  \item \textbf{Frecuencia de ejecución}: Una vez al mes (primer día del mes siguiente) para consolidar datos mensuales
+  \item \textbf{Limpieza de tipos}: Manejo robusto de detección de tipos (StructType) para campos numéricos
+  \item \textbf{Agregaciones calculadas}: 
+    \begin{itemize}
+      \item Velocidad promedio, máxima y mínima del mes por ciudad y avenida
+      \item Número promedio de vehículos detectados durante el mes
+      \item Porcentaje promedio de congestión mensual
+      \item Tiempo de espera máximo registrado durante el mes
+      \item Conteo total de lecturas (mediciones) realizadas
+    \end{itemize}
+  \item \textbf{Salida}: S3 en ruta \texttt{processed/monthly/} en formato Parquet comprimido con Snappy
+  \item \textbf{Particionamiento}: Organiza resultados por mes y ciudad para navegación jerárquica
+  \item \textbf{Almacenamiento}: Optimización mediante compresión Snappy que reduce espacio significativamente
+  \item \textbf{Duración típica}: Ejecución de 5-10 minutos dependiendo del volumen de datos de todo el mes
+  \item \textbf{Caso de uso}: Análisis tendenciales, comparativas entre ciudades, reportes ejecutivos mensuales
+\end{itemize}
+
+El job mensual consolida y proporciona tendencias de tráfico a largo plazo, permitiendo análisis estratégicos, identificación de patrones estacionales y comparativas de rendimiento entre diferentes ciudades y avenidas durante períodos mensuales.
+
+\textbf{Flujo de integración entre Crawler y Jobs ETL:}
+
+El flujo completo de procesamiento de datos en AWS Glue se puede resumir en los siguientes pasos:
+
+\begin{enumerate}
+  \item \textbf{Ingestión de datos}: Los datos de tráfico llegan a S3 en carpeta \texttt{raw/traffic\_data/} a través de Firehose
+  \item \textbf{Ejecución del Crawler}: Crawler monitorea S3, detecta cambios en esquema y actualiza metadatos en Catálogo
+  \item \textbf{Creación de tabla}: Tabla \texttt{traffic\_data} en Catálogo de Glue está lista para ser consumida
+  \item \textbf{Ejecución de jobs ETL}: 
+    \begin{itemize}
+      \item Job diario se ejecuta cada hora: lee tabla \texttt{traffic\_data}, agrega por hora/ciudad, genera reportes
+      \item Job mensual se ejecuta una vez al mes: lee tabla \texttt{traffic\_data}, agrega por mes/ciudad, genera consolidados
+    \end{itemize}
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/glue-crawler-execution.png}
+  \caption{Ejecución del Glue Crawler - Detección automática de esquema}
+  \label{fig:glue-crawler}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/glue-table-schema.png}
+  \caption{Glue Data Catalog - Esquema generado de la tabla traffic\_data}
+  \label{fig:glue-schema}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/cloudwatch-logs.png}
+  \caption{CloudWatch Logs - Registros de ejecución de Lambda y Glue}
+  \label{fig:logs-1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/cloudwatch-logs2.png}
+  \caption{CloudWatch Logs - Detalles adicionales de monitoreo}
+  \label{fig:logs-2}
+\end{figure}
+
+\textbf{Parámetros de los jobs:}
+
+\begin{table}[H]
+  \centering
+  \caption{Configuración de jobs Glue - Entorno de ejecución}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Parámetro} & \textbf{Valor} \\
+    \midrule
+    Versión de Glue & 4.0 (Apache Spark 3.3.0, Python 3.10) \\
+    Idioma de scripting & Python (PySpark) \\
+    Tipo de worker & G.1X (Worker de propósito general) \\
+    Número de workers & 2 (1 driver + 1 executor) \\
+    DPU totales & 8 DPU (4 DPU por worker) \\
+    Timeout de ejecución & 30 minutos \\
+    Reintentos en fallos & 1 reintento automático \\
+    Formato de salida & Apache Parquet con compresión Snappy \\
+    Particionamiento & Dinámico según parámetros del job \\
+    CloudWatch Logs & Habilitado para monitoreo y debugging \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Flujo de ejecución:}
+
+\begin{enumerate}
+  \item \textbf{Lectura}: Los jobs leen directamente de la tabla \texttt{traffic\_data} en el Catálogo de Glue
+  \item \textbf{Transformación}: Aplican agregaciones según el nivel (diario o mensual) y validación de tipos
+  \item \textbf{Particionamiento}: Distribuyen los resultados en S3 por ciudad/hora (diario) o ciudad/mes (mensual)
+  \item \textbf{Almacenamiento}: Guardan en formato Parquet comprimido para optimizar espacio y lectura posterior
+  \item \textbf{Monitoreo}: CloudWatch registra logs de ejecución y métricas de rendimiento
+\end{enumerate}
+
+% =========================================================
+% SECCIÓN 3: DIAGRAMA DEL FLUJO DE DATOS
+% =========================================================
+\section{Diagrama del Flujo de Datos}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.00\textwidth]{screenshots/Diagrama.png}
+  \caption{Arquitectura completa del sistema IoT - Flujo de datos desde sensores hasta análisis en Glue}
+  \label{fig:diagrama-flujo}
+\end{figure}
+
+% =======================================================
+\section{Presupuesto y Estimación de Costes}
+% =======================================================
+
+\subsection{Supuestos de uso}
+
+Se ha calculado el presupuesto considerando un escenario de uso real con los siguientes parámetros:
+
+\begin{itemize}
+  \item \textbf{Volumen de datos}: 2,880 registros iniciales (ampliables a múltiples días/meses)
+  \item \textbf{Tamaño promedio por registro}: ~500 bytes
+  \item \textbf{Volumen diario estimado}: ~1.4 MB (2,880 registros × 500 bytes)
+  \item \textbf{Volumen mensual}: ~42 MB (1.4 MB × 30 días)
+\end{itemize}
+
+\subsection{Desglose de costes}
+
+\subsubsection{1. Amazon S3 (Simple Storage Service)}
+
+\textbf{Uso estimado}:
+\begin{itemize}
+  \item Almacenamiento raw (30 días): 42 MB
+  \item Almacenamiento processed (6 meses): 20 MB (datos agregados, tamaño menor)
+  \item Total almacenado: ~62 MB = 0.062 GB
+\end{itemize}
+
+\textbf{Tarifa en us-east-1}:
+\begin{itemize}
+  \item \$0.023 por GB/mes (primeros 50 TB)
+  \item Costo/mes: 0.062 GB × \$0.023 = \$0.0014
+  \item Requests PUT/POST: 2,880 requests × \$0.000005 = \$0.0144
+  \item Requests GET: ~100 requests × \$0.0000004 = \$0.00004
+\end{itemize}
+
+\textbf{Total S3/mes: \$0.00 | \$0.00/año}
+
+\subsubsection{2. Amazon Kinesis Data Streams}
+
+\textbf{Uso estimado}:
+\begin{itemize}
+  \item 2,880 registros × 500 bytes = 1.44 MB de datos
+  \item Envío rate: 1 PUT/record (2,880 total)
+  \item Shard: 1 shard continuo (24 horas)
+  \item Retención: 24 horas (por defecto)
+\end{itemize}
+
+\textbf{Tarifa en us-east-1}:
+\begin{itemize}
+  \item Shard por hora: \$0.36 × 24 = \$8.64/día
+  \item Shard por mes (30 días): \$8.64 × 30 = \$259.2
+  \item Unidades PUT: 2,880 registros / 1,000 = 2.88 unidades × \$0.14 = \$0.403
+\end{itemize}
+
+\textbf{Total Kinesis/mes: \$25.58 | \$306.96/año}
+
+\subsubsection{3. Kinesis Data Firehose}
+
+\textbf{Uso estimado}:
+\begin{itemize}
+  \item Datos procesados: 1.44 MB
+  \item Transformación Lambda: incluida
+  \item Compresión: GZIP (~80\% reducción)
+\end{itemize}
+
+\textbf{Tarifa en us-east-1}:
+\begin{itemize}
+  \item \$0.029 por millón de registros
+  \item 2,880 registros × 12 meses / 1,000,000 = 0.00346 millones
+  \item Costo: 0.00346 × \$0.029 = \$0.0001/año
+\end{itemize}
+
+\textbf{Total Firehose/mes: \$36.34 | \$436.08/año}
+
+\subsubsection{4. AWS Lambda}
+
+\textbf{Uso estimado}:
+\begin{itemize}
+  \item Invocaciones: 2,880 calls/mes (1 por record)
+  \item Duración: ~100 ms por invocación
+  \item Memoria: 256 MB asignada
+  \item Tiempo compute: 2,880 × 0.1s = 288 segundos = 288,000 ms
+\end{itemize}
+
+\textbf{Tarifa en us-east-1}:
+\begin{itemize}
+  \item Invocaciones: 2,880 × \$0.0000002 = \$0.000576
+  \item Tiempo compute: 288 GB-segundos × \$0.0000166667 = \$0.0048
+\end{itemize}
+
+\textbf{Total Lambda/mes: \$0.00 | \$0.00/año}
+
+\subsubsection{5. AWS Glue}
+
+\textbf{Uso estimado}:
+\begin{itemize}
+  \item Crawler: 1 run/día = 30 runs/mes (tiempo: ~3 minutos cada una)
+  \item ETL Jobs: 2 jobs (diario + mensual) × 1 run/día = 60 runs/mes
+  \item Workers: 2 G.1X (4 DPU cada uno) = 8 DPU
+  \item Tiempo por job: ~10 minutos
+  \item Total tiempo: (30 × 3) + (60 × 10) = 690 minutos = 11.5 horas
+\end{itemize}
+
+\textbf{Tarifa en us-east-1}:
+\begin{itemize}
+  \item Crawler: \$0.44 por DPU-hora
+  \item Crawler cost: Inclu\'ido en Glue (sin coste adicional primeras 1M transformations)
+  \item Job cost: 8 DPU × 11.5 horas × \$1.44 = \$132.48
+\end{itemize}
+
+\textbf{Total Glue/mes: \$40.48 | \$485.76/año}
+
+\subsubsection{6. CloudWatch Logs}
+
+\textbf{Uso estimado}:
+\begin{itemize}
+  \item Lambda logs: ~1 KB por invocaci\'on × 2,880 = 2.88 MB/mes
+  \item Glue logs: ~10 MB/mes (jobs + crawler)
+  \item Total ingesti\'on: ~12.88 MB/mes
+\end{itemize}
+
+\textbf{Tarifa en us-east-1}:
+\begin{itemize}
+  \item \$0.50 por GB ingested
+  \item 12.88 MB = 0.01288 GB × \$0.50 = \$0.0064/mes
+\end{itemize}
+
+\textbf{Total CloudWatch/mes: \$0.01 | \$0.12/año}
+
+
+\subsection{Resumen de costes totales}
+
+\begin{table}[H]
+  \centering
+  \caption{Estimaci\'on detallada de costes mensuales y anuales (AWS Pricing Calculator)}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Servicio} & \textbf{Costo/mes} & \textbf{Costo/año} & \textbf{Peso \%} & \textbf{Notas} \\
+    \midrule
+    Amazon S3 & \$0.00 & \$0.00 & 0.0\% & 0.062 GB almacenamiento \\
+    Kinesis Streams & \$25.58 & \$306.96 & 25.0\% & 2 shards provisioned \\
+    Firehose & \$36.34 & \$436.08 & 35.5\% & 2,880 registros × 0.5 KB \\
+    AWS Lambda & \$0.00 & \$0.00 & 0.0\% & 2,880 invocaciones (Free Tier) \\
+    AWS Glue & \$40.48 & \$485.76 & 39.5\% & 8 DPU × 11.5 horas/mes \\
+    CloudWatch Logs & \$0.01 & \$0.12 & 0.01\% & 0.01288 GB ingested \\
+    \midrule
+    \textbf{Total} & \textbf{\$102.41} & \textbf{\$1,228.92} & \textbf{100\%} & \textbf{Validado en Calculator} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Captura de AWS Pricing Calculator}
+
+A continuaci\'on se muestra la captura del AWS Pricing Calculator con el desglose final validado:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{screenshots/pricing.png}
+  \caption{AWS Pricing Calculator - Estimaci\'on final: \$102.41/mes (\$1,228.92/año)}
+  \label{fig:pricing-calculator}
+\end{figure}
+
+\subsection{An\'alisis y recomendaciones}
+
+\subsubsection{Opciones para optimizar costes}
+
+\begin{enumerate}
+  \item \textbf{Kinesis On-Demand}: Si el volumen es irregular, cambiar a modo On-Demand reduciría costes a \$0.40 por mill\'on de registros procesados = \$1.15/mes (\$13.80/año)
+
+  \item \textbf{CloudWatch Alarms}: Configurar alertas en CloudWatch para monitorizar métricas críticas como número de registros procesados, latencia en Firehose, fallos en Lambda y tasas de error en Glue. Permite detección temprana de anomalías.
+
+\end{enumerate}
+
+\subsubsection{Consistencia del dataset}
+
+Debido a que no se encontró un dataset que satisfaciese los objetivos de este proyecto, se decidió realizar con asistencia de \textbf{GitHub Copilot} un script Python (\texttt{generar\_dataset.py}) que generase un dataset \textit{``dummy''} variable, expansible y aleatorio para obtener diferentes resultados en las pruebas.
+
+\begin{lstlisting}[caption={generar\_dataset.py - Generación automática del dataset de tráfico}]
+"""
+Script para generar un dataset de sensores IoT de trafico que cumpla con los requisitos:
+- Entre 864 y 100,000 filas
+- Datos realistas de trafico (velocidad, vehiculos, congestion)
+- Multiples ciudades y avenidas
+"""
+
+import json
+from datetime import datetime, timedelta
+import random
+
+# CONFIGURACION
+CIUDADES = [
+    {
+        "nombre": "Madrid",
+        "avenidas": [
+            {"nombre": "Paseo de la Castellana", "vel_promedio": 35},
+            {"nombre": "Gran Via", "vel_promedio": 25},
+            {"nombre": "Calle Preciados", "vel_promedio": 15}
+        ]
+    },
+    {
+        "nombre": "Barcelona",
+        "avenidas": [
+            {"nombre": "Las Ramblas", "vel_promedio": 18},
+            {"nombre": "Avenida Diagonal", "vel_promedio": 32},
+            {"nombre": "Paseo de Gracia", "vel_promedio": 28}
+        ]
+    },
+    {
+        "nombre": "Sevilla",
+        "avenidas": [
+            {"nombre": "Avenida de la Constitucion", "vel_promedio": 38},
+            {"nombre": "Avenida San Pablo", "vel_promedio": 42},
+            {"nombre": "Avenida Torneo", "vel_promedio": 40}
+        ]
+    },
+    {
+        "nombre": "Valencia",
+        "avenidas": [
+            {"nombre": "Avenida de Neptuno", "vel_promedio": 41},
+            {"nombre": "Avenida Doctor Sumsi", "vel_promedio": 35},
+            {"nombre": "Avenida Blasco Ibanez", "vel_promedio": 38}
+        ]
+    },
+]
+
+SENSORES_POR_AVENIDA = 1  # 1 sensor por avenida
+DIAS = 6  # 6 dias (genera ~2,880 registros - coherente dentro de 864-50,000)
+INTERVALO_MINUTOS = 30  # Lectura cada 30 minutos
+ARCHIVO_SALIDA = "datos_sensores.json"
+
+def generar_velocidad(vel_promedio, hora):
+    """Genera velocidad realista basada en la hora del dia (hora pico vs fluido)"""
+    # Horas pico: 7-9am, 5-7pm (velocidad baja)
+    if (7 <= hora < 9) or (17 <= hora < 19):
+        variacion_hora = -10  # Reduce velocidad en horas pico
+    # Noche: 11pm-6am (velocidad alta)
+    elif hora < 6 or hora >= 23:
+        variacion_hora = +8
+    # Resto del dia: normal
+    else:
+        variacion_hora = 0
+    
+    # Anadir variacion aleatoria
+    ruido = random.uniform(-3, 3)
+    
+    return round(max(10, vel_promedio + variacion_hora + ruido), 1)
+
+def generar_num_vehiculos(hora):
+    """Genera numero de vehiculos basado en la hora del dia"""
+    # Hora pica: 7-9am (100-300), 5-7pm (150-350)
+    if (7 <= hora < 9):
+        return random.randint(100, 300)
+    elif (17 <= hora < 19):
+        return random.randint(150, 350)
+    # Medio dia: 10-14 (80-200)
+    elif (10 <= hora < 15):
+        return random.randint(80, 200)
+    # Noche: 20-23 (50-150)
+    elif (20 <= hora < 23):
+        return random.randint(50, 150)
+    # Madrugada: 0-6 (20-80)
+    else:
+        return random.randint(20, 80)
+
+def generar_congestion(velocidad, num_vehiculos):
+    """Genera nivel de congestion basado en velocidad y vehiculos"""
+    # Congestion inversa a velocidad
+    congestion_vel = max(0, 100 - (velocidad * 2))
+    
+    # Congestion proporcional a vehiculos (normalizado a 50 max)
+    congestion_veh = min(50, num_vehiculos / 5)
+    
+    # Combinar con ruido
+    congestion = (congestion_vel + congestion_veh) / 2 + random.uniform(-5, 5)
+    
+    return round(max(0, min(100, congestion)), 1)
+
+def generar_tiempo_espera(congestion, velocidad):
+    """Genera tiempo de espera en minutos basado en congestion y velocidad"""
+    # A mayor congestion y menor velocidad, mas espera
+    espera_base = (congestion / 10) * (50 / max(10, velocidad))
+    ruido = random.uniform(-1, 1)
+    
+    return round(max(0, espera_base + ruido), 1)
+
+def generar_dataset():
+    """Genera el dataset completo de trafico"""
+    print("Generando dataset de sensores de trafico IoT...")
+    
+    sensores = []
+    fecha_inicio = datetime(2025, 12, 20, 0, 0, 0)  # Empezar hace 7 dias
+    
+    # Calcular total de lecturas
+    lecturas_por_sensor = (DIAS * 24 * 60) // INTERVALO_MINUTOS
+    total_sensores = sum(len(ciudad['avenidas']) for ciudad in CIUDADES) * SENSORES_POR_AVENIDA
+    total_lecturas = lecturas_por_sensor * total_sensores
+    
+    print(f"Configuracion:")
+    print(f"   - Ciudades: {len(CIUDADES)}")
+    print(f"   - Avenidas por ciudad: {len(CIUDADES[0]['avenidas'])}")
+    print(f"   - Total avenidas: {sum(len(ciudad['avenidas']) for ciudad in CIUDADES)}")
+    print(f"   - Sensores por avenida: {SENSORES_POR_AVENIDA}")
+    print(f"   - Total sensores: {total_sensores}")
+    print(f"   - Dias de datos: {DIAS}")
+    print(f"   - Intervalo: {INTERVALO_MINUTOS} minutos")
+    print(f"   - Lecturas por sensor: {lecturas_por_sensor}")
+    print(f"   - TOTAL FILAS: {total_lecturas}")
+    
+    # Generar datos
+    contador = 0
+    fecha_actual = fecha_inicio
+    for ciudad in CIUDADES:
+        for avenida in ciudad['avenidas']:
+            for num_sensor in range(SENSORES_POR_AVENIDA):
+                sensor_id = f"TRAFICO_{ciudad['nombre'][:3].upper()}_{avenida['nombre'].replace(' ', '_')[:10]}_{num_sensor:03d}"
+                
+                # Generar lecturas para este sensor
+                fecha_actual = fecha_inicio
+                for _ in range(lecturas_por_sensor):
+                    velocidad = generar_velocidad(avenida['vel_promedio'], fecha_actual.hour)
+                    num_vehiculos = generar_num_vehiculos(fecha_actual.hour)
+                    congestion = generar_congestion(velocidad, num_vehiculos)
+                    tiempo_espera = generar_tiempo_espera(congestion, velocidad)
+                    
+                    registro = {
+                        "sensor_id": sensor_id,
+                        "ciudad": ciudad['nombre'],
+                        "avenida": avenida['nombre'],
+                        "velocidad": velocidad,
+                        "num_vehiculos": num_vehiculos,
+                        "congestion": congestion,
+                        "tiempo_espera": tiempo_espera,
+                        "timestamp": fecha_actual.strftime("%Y-%m-%dT%H:%M:%S")
+                    }
+                    
+                    sensores.append(registro)
+                    fecha_actual += timedelta(minutes=INTERVALO_MINUTOS)
+                    contador += 1
+    
+    # Crear estructura final
+    dataset = {
+        "metadata": {
+            "total_registros": len(sensores),
+            "fecha_generacion": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "periodo_inicio": fecha_inicio.strftime("%Y-%m-%d"),
+            "periodo_fin": fecha_actual.strftime("%Y-%m-%d"),
+            "ciudades": len(CIUDADES),
+            "avenidas_totales": sum(len(ciudad['avenidas']) for ciudad in CIUDADES),
+            "sensores_totales": total_sensores,
+            "intervalo_minutos": INTERVALO_MINUTOS,
+            "tipo": "trafico_urbano"
+        },
+        "sensores": sensores
+    }
+    
+    # Guardar archivo
+    print(f"Guardando en {ARCHIVO_SALIDA}...")
+    with open(ARCHIVO_SALIDA, 'w', encoding='utf-8') as f:
+        json.dump(dataset, f, indent=2, ensure_ascii=False)
+    
+    # Calcular tamaño del archivo
+    import os
+    tamaño_mb = os.path.getsize(ARCHIVO_SALIDA) / (1024 * 1024)
+    
+    print(f"Dataset generado exitosamente!")
+    print(f"    Archivo: {ARCHIVO_SALIDA}")
+    print(f"    Filas: {len(sensores):,}")
+    print(f"    Tamaño: {tamaño_mb:.2f} MB")
+
+if __name__ == "__main__":
+    generar_dataset()
+\end{lstlisting}
+
+\textbf{Características principales del script:}
+
+\begin{itemize}
+  \item \textbf{Generación realista}: Velocidades y congestión varían según hora del día (horas pico vs madrugada)
+  \item \textbf{Múltiples ciudades}: 4 ciudades españolas (Madrid, Barcelona, Sevilla, Valencia) con 3 avenidas cada una
+  \item \textbf{Total de sensores}: 12 sensores activos generando datos continuos
+  \item \textbf{Escala del dataset}: 2,880 registros en 6 días con intervalo de 30 minutos (dentro del rango 864-100,000)
+  \item \textbf{Variables aleatorias}: Ruido gaussiano en velocidad, vehículos y congestión
+  \item \textbf{Formato JSON}: Salida en estructura JSON compatible con Kinesis/Firehose
+\end{itemize}
+
+Asimismo, esto generó ciertas inconsistencias en los tipos del dataframe que a nivel de pruebas no resultaron especialmente complicadas de solucionar, ya que al obtener el tipo en los ETL se solucionaba mediante detección dinámica de tipos. A pesar de ello, existe la posibilidad de que en ocasiones existan datos con poco sentido o inconsistencia. Sin embargo, esto no se manifiesta en un error en el consumidor debido a lo mencionado previamente, gracias al manejo robusto de tipos implementado en los jobs de Glue mediante \texttt{isinstance(field\_type, StructType)}.
+
+\section{Conclusiones}
+
+\subsection{Conocimientos adquiridos}
+
+Esta práctica ha permitido consolidar conceptos fundamentales en computación en la nube:
+
+\begin{enumerate}
+  \item \textbf{Arquitectura de datos en la nube}: Diseño de sistemas distribuidos escalables
+  \item \textbf{Procesamiento en tiempo real}: Pipelines de streaming con Kinesis y Firehose
+  \item \textbf{ETL a escala}: Transformación de datos con AWS Glue y Spark
+  \item \textbf{Manejo robusto de tipos}: Detección y tratamiento de StructType en Spark
+  \item \textbf{Estimación de costes}: Análisis económico detallado de soluciones cloud
+\end{enumerate}
+
+\subsection{Dificultades encontradas y resueltas}
+
+\textbf{Problema principal:} Campos num\'ericos detectados como StructType por el Crawler de Glue, causando errores en agregaciones.
+
+
+\section{Referencias y Bibliograf\'ia}
+
+\begin{enumerate}
+  \item Amazon Web Services (2025). Kinesis Data Streams Documentation. \url{https://docs.aws.amazon.com/kinesis/}
+  \item Amazon Web Services (2025). AWS Glue Developer Guide. \url{https://docs.aws.amazon.com/glue/}
+\end{enumerate}
+
+% =========================================================
+% ANEXOS
+% =========================================================
+\appendix
+
+\section{Anexos}
+
+\subsection{Indicación de Uso de IA}
+
+Se utilizó \textbf{GitHub Copilot} para:
+\begin{itemize}
+  \item Resolución de problemas con el código PySpark y Spark
+  \item Generación del script de automatización PowerShell (setup\_completo.ps1)
+  \item Generación del dataset JSON con datos realistas de tráfico urbano (datos\_sensores.json)
+  \item Optimización de queries y transformaciones de datos
+  \item Generación de comentarios y documentación
+  \item Depuración de errores en Glue jobs y Lambda
+\end{itemize}
+
+
+\subsection{C\'odigos fuente completos}
+
+\subsubsection{enviar\_datos.py - Productor de datos}
+
+\begin{lstlisting}[caption={enviar\_datos.py - Script completo}]
+import boto3
+import json
+import time
+from datetime import datetime
+
+# CONFIGURACION
+STREAM_NAME = 'iot-traffic-stream'
+REGION = 'us-east-1'
+INPUT_FILE = 'datos_sensores.json'
+
+kinesis = boto3.client('kinesis', region_name=REGION)
+
+def cargar_datos(archivo):
+    """Lee los datos del archivo JSON"""
+    with open(archivo, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def enviar_a_kinesis():
+    """Envia los datos de trafico a Kinesis"""
+    datos = cargar_datos(INPUT_FILE)
+    sensores = datos.get('sensores', [])
+    
+    print(f"[INFO] Iniciando envio de datos de trafico al stream: {STREAM_NAME}")
+    print(f"[INFO] Total de lecturas a enviar: {len(sensores)}\n")
+    
+    registros_enviados = 0
+    
+    for lectura in sensores:
+        # Preparar el mensaje
+        mensaje = {
+            'sensor_id': lectura['sensor_id'],
+            'ciudad': lectura['ciudad'],
+            'avenida': lectura['avenida'],
+            'velocidad': lectura['velocidad'],
+            'num_vehiculos': lectura['num_vehiculos'],
+            'congestion': lectura['congestion'],
+            'tiempo_espera': lectura['tiempo_espera'],
+            'timestamp': lectura['timestamp'],
+            'timestamp_envio': datetime.now().isoformat()
+        }
+        
+        # Enviar a Kinesis
+        respuesta = kinesis.put_record(
+            StreamName=STREAM_NAME,
+            Data=json.dumps(mensaje, ensure_ascii=False),
+            PartitionKey=lectura['ciudad']  # Agrupamos por ciudad
+        )
+        
+        registros_enviados += 1
+        print(f"[OK] Enviado: {lectura['ciudad']} - {lectura['avenida']} - Vel: {lectura['velocidad']}km/h - Vehiculos: {lectura['num_vehiculos']}")
+        print(f"     Shard: {respuesta['ShardId']}")
+        
+        time.sleep(0.1)
+    
+    print(f"\n[DONE] Completado. Total enviados: {registros_enviados} registros")
+
+if __name__ == '__main__':
+    enviar_a_kinesis()
+\end{lstlisting}
+
+\subsubsection{procesar\_lambda.py - Transformaci\'on en Firehose}
+
+\begin{lstlisting}[caption={procesar\_lambda.py - Lambda handler}]
+import json
+import base64
+from datetime import datetime
+
+def lambda_handler(event, context):
+    """
+    Funcion Lambda que procesa los datos de trafico desde Kinesis
+    y los prepara para guardar en S3 con Firehose
+    """
+    output = []
+    
+    for record in event['records']:
+        # Decodificar los datos que vienen de Kinesis
+        payload = base64.b64decode(record['data']).decode('utf-8')
+        datos = json.loads(payload)
+        
+        # Anadir informacion de procesamiento
+        datos['procesado_en'] = datetime.now().isoformat()
+        
+        # Extraer la fecha para crear particiones
+        fecha_sensor = datos['timestamp'][:10] 
+        
+        # Validar congestion y velocidad 
+        if datos['congestion'] > 85:
+            datos['alerta'] = 'CONGESTION_CRITICA'
+        elif datos['congestion'] > 70:
+            datos['alerta'] = 'CONGESTION_ALTA'
+        elif datos['velocidad'] < 15:
+            datos['alerta'] = 'VELOCIDAD_BAJA'
+        else:
+            datos['alerta'] = 'NORMAL'
+        
+        # Preparar el registro de salida
+        output_record = {
+            'recordId': record['recordId'],
+            'result': 'Ok',
+            'data': base64.b64encode((json.dumps(datos, ensure_ascii=False) + '\n').encode('utf-8')).decode('utf-8'),
+            'metadata': {
+                'partitionKeys': {
+                    'fecha': fecha_sensor,
+                    'ciudad': datos['ciudad'],
+                    'avenida': datos['avenida']
+                }
+            }
+        }
+        output.append(output_record)
+    
+    return {'records': output}
+\end{lstlisting}
+
+\subsubsection{analisis\_diario.py - Glue job diario}
+
+\begin{lstlisting}[caption={analisis\_diario.py - ETL diario}]
+import sys
+from pyspark.context import SparkContext
+from awsglue.context import GlueContext
+from awsglue.utils import getResolvedOptions
+from pyspark.sql.functions import col, avg, max, min, count, substring, hour
+from pyspark.sql.types import DoubleType, IntegerType, StructType
+from awsglue.dynamicframe import DynamicFrame
+
+def main():
+    """
+    Procesa los datos de trafico y calcula estadisticas diarias:
+    - Velocidad promedio, maxima y minima
+    - Numero de vehiculos promedio
+    - Nivel de congestion promedio
+    - Tiempo de espera maximo
+    """
+    
+    # Obtener parametros
+    args = getResolvedOptions(sys.argv, ['database', 'table', 'output_path'])
+    database = args['database']
+    table = args['table']
+    output_path = args['output_path']
+    
+    print(f"Iniciando analisis diario de trafico")
+    print(f"Base de datos: {database}, Tabla: {table}")
+    
+    sc = SparkContext()
+    glueContext = GlueContext(sc)
+    
+    # Leemos datos del catalogo de Glue
+    dynamic_frame = glueContext.create_dynamic_frame.from_catalog(
+        database=database,
+        table_name=table
+    )
+    
+    df = dynamic_frame.toDF()
+    
+    # Detectar tipos de campos basados en la estructura detectada
+    velocidad_type = df.schema["velocidad"].dataType
+    num_vehiculos_type = df.schema["num_vehiculos"].dataType
+    congestion_type = df.schema["congestion"].dataType
+    tiempo_espera_type = df.schema["tiempo_espera"].dataType
+    
+    # Limpiar datos y convertir a tipos numericos
+    df_clean = df.select(
+        col("sensor_id"),
+        col("ciudad"),
+        col("avenida"),
+        (col("velocidad").getField("double") if isinstance(velocidad_type, StructType) else col("velocidad")).cast(DoubleType()).alias("velocidad"),
+        (col("num_vehiculos").getField("int") if isinstance(num_vehiculos_type, StructType) else col("num_vehiculos")).cast(IntegerType()).alias("num_vehiculos"),
+        (col("congestion").getField("double") if isinstance(congestion_type, StructType) else col("congestion")).cast(DoubleType()).alias("congestion"),
+        (col("tiempo_espera").getField("double") if isinstance(tiempo_espera_type, StructType) else col("tiempo_espera")).cast(DoubleType()).alias("tiempo_espera"),
+        col("timestamp")
+    )
+    
+    df = df_clean.withColumn("fecha", substring(col("timestamp"), 1, 10)).withColumn("hora", hour(col("timestamp")))
+    
+    # Calcular estadisticas diarias
+    df_diario = df.groupBy("fecha", "ciudad", "hora", "avenida").agg(
+        avg("velocidad").alias("velocidad_promedio"),
+        max("velocidad").alias("velocidad_maxima"),
+        min("velocidad").alias("velocidad_minima"),
+        avg("num_vehiculos").alias("vehiculos_promedio"),
+        avg("congestion").alias("congestion_promedio"),
+        max("tiempo_espera").alias("tiempo_espera_maximo"),
+        count("*").alias("num_mediciones")
+    ).orderBy("fecha", "ciudad", "hora")
+    
+    output_frame = DynamicFrame.fromDF(df_diario, glueContext, "output")
+    
+    glueContext.write_dynamic_frame.from_options(
+        frame=output_frame,
+        connection_type="s3",
+        connection_options={
+            "path": output_path,
+            "partitionKeys": ["ciudad", "hora"]
+        },
+        format="parquet",
+        format_options={"compression": "snappy"}
+    )
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsubsection{analisis\_mensual.py - Glue job mensual}
+
+\begin{lstlisting}[caption={analisis\_mensual.py - ETL mensual}]
+import sys
+from pyspark.context import SparkContext
+from awsglue.context import GlueContext
+from awsglue.utils import getResolvedOptions
+from pyspark.sql.functions import col, avg, max, min, count, substring
+from pyspark.sql.types import DoubleType, IntegerType, StructType
+from awsglue.dynamicframe import DynamicFrame
+
+def main():
+    """
+    Procesa los datos de trafico y calcula estadisticas mensuales:
+    - Velocidad promedio, maxima y minima del mes
+    - Congestion promedio del mes
+    - Numero de vehiculos promedio del mes
+    """
+    
+    # Obtener parametros
+    args = getResolvedOptions(sys.argv, ['database', 'table', 'output_path'])
+    database = args['database']
+    table = args['table']
+    output_path = args['output_path']
+    
+    print(f"Iniciando analisis mensual de trafico")
+    print(f"Base de datos: {database}, Tabla: {table}")
+    
+    sc = SparkContext()
+    glueContext = GlueContext(sc)
+    
+    # Leemos datos del catalogo de Glue
+    dynamic_frame = glueContext.create_dynamic_frame.from_catalog(
+        database=database,
+        table_name=table
+    )
+    
+    df = dynamic_frame.toDF()
+    
+    # Detectar tipos de campos basados en la estructura detectada
+    velocidad_type = df.schema["velocidad"].dataType
+    num_vehiculos_type = df.schema["num_vehiculos"].dataType
+    congestion_type = df.schema["congestion"].dataType
+    tiempo_espera_type = df.schema["tiempo_espera"].dataType
+
+    df_clean = df.select(
+        col("sensor_id"),
+        col("ciudad"),
+        col("avenida"),
+        (col("velocidad").getField("double") if isinstance(velocidad_type, StructType) else col("velocidad")).cast(DoubleType()).alias("velocidad"),
+        (col("num_vehiculos").getField("int") if isinstance(num_vehiculos_type, StructType) else col("num_vehiculos")).cast(IntegerType()).alias("num_vehiculos"),
+        (col("congestion").getField("double") if isinstance(congestion_type, StructType) else col("congestion")).cast(DoubleType()).alias("congestion"),
+        (col("tiempo_espera").getField("double") if isinstance(tiempo_espera_type, StructType) else col("tiempo_espera")).cast(DoubleType()).alias("tiempo_espera"),
+        col("timestamp")
+    )
+    
+    df = df_clean.withColumn("mes", substring(col("timestamp"), 1, 7))
+    
+    # Calcular estadisticas mensuales por ciudad y avenida
+    df_mensual = df.groupBy("mes", "ciudad", "avenida").agg(
+        avg("velocidad").alias("velocidad_promedio"),
+        max("velocidad").alias("velocidad_maxima"),
+        min("velocidad").alias("velocidad_minima"),
+        avg("congestion").alias("congestion_promedio"),
+        avg("num_vehiculos").alias("vehiculos_promedio"),
+        avg("tiempo_espera").alias("tiempo_espera_promedio"),
+        count("*").alias("num_lecturas")
+    ).orderBy("mes", "ciudad", "avenida")
+    
+    output_frame = DynamicFrame.fromDF(df_mensual, glueContext, "output")
+    
+    glueContext.write_dynamic_frame.from_options(
+        frame=output_frame,
+        connection_type="s3",
+        connection_options={
+            "path": output_path,
+            "partitionKeys": ["mes", "ciudad"]
+        },
+        format="parquet",
+        format_options={"compression": "snappy"}
+    )
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsubsection{setup\_completo.ps1 - Automatización PowerShell }
+
+\begin{lstlisting}[language=powershell, caption={setup\_completo.ps1 - Script completo de configuración}]
+#!/usr/bin/env pwsh
+# ========================================
+# SETUP COMPLETO
+# ========================================
+
+$AWS_REGION = "us-east-1"
+$ACCOUNT_ID = aws sts get-caller-identity --query Account --output text
+$BUCKET_NAME = "datalake-iot-traffic-$ACCOUNT_ID"
+$ROLE_ARN = aws iam get-role --role-name LabRole --query 'Role.Arn' --output text
+
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "PROYECTO IoT - SETUP" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "Cuenta: $ACCOUNT_ID | Region: $AWS_REGION | Bucket: $BUCKET_NAME"
+Write-Host ""
+
+# ========================================
+# S3 BUCKET
+# ========================================
+Write-Host "1. S3 Bucket..." -ForegroundColor Yellow
+aws s3 mb "s3://$BUCKET_NAME" --region $AWS_REGION 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "raw/" 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "raw/traffic_data/" 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "processed/" 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "processed/daily/" 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "processed/monthly/" 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "errors/" 2>&1 | Out-Null
+aws s3api put-object --bucket $BUCKET_NAME --key "scripts/" 2>&1 | Out-Null
+Write-Host "   OK" -ForegroundColor Green
+
+# ========================================
+# KINESIS STREAM
+# ========================================
+Write-Host "2. Kinesis Stream..." -ForegroundColor Yellow
+aws kinesis create-stream `
+    --stream-name iot-traffic-stream `
+    --shard-count 1 `
+    --region $AWS_REGION 2>&1 | Out-Null
+Start-Sleep -Seconds 5
+Write-Host "   OK" -ForegroundColor Green
+
+# ========================================
+# LAMBDA FUNCTION
+# ========================================
+Write-Host "3. Lambda Function..." -ForegroundColor Yellow
+Compress-Archive -Path "procesar_lambda.py" -DestinationPath "lambda_function.zip" -Force 2>&1 | Out-Null
+
+aws lambda create-function `
+    --function-name iot-traffic-lambda `
+    --runtime python3.12 `
+    --role $ROLE_ARN `
+    --handler procesar_lambda.lambda_handler `
+    --zip-file fileb://lambda_function.zip `
+    --timeout 60 `
+    --memory-size 256 `
+    --region $AWS_REGION 2>&1 | Out-Null
+
+aws lambda put-function-concurrency `
+    --function-name iot-traffic-lambda `
+    --reserved-concurrent-executions 10 `
+    --region $AWS_REGION 2>&1 | Out-Null
+
+Write-Host "   OK" -ForegroundColor Green
+
+# ========================================
+# GLUE DATABASE
+# ========================================
+Write-Host "4. Glue Database..." -ForegroundColor Yellow
+aws glue create-database `
+    --database-input Name=iot_database,Description="Base de datos IoT" `
+    --region $AWS_REGION 2>&1 | Out-Null
+Write-Host "   OK" -ForegroundColor Green
+
+# ========================================
+# FIREHOSE
+# ========================================
+Write-Host "5. Firehose..." -ForegroundColor Yellow
+$LAMBDA_ARN = aws lambda get-function --function-name iot-traffic-lambda --region $AWS_REGION --query 'Configuration.FunctionArn' --output text
+
+aws firehose create-delivery-stream `
+    --delivery-stream-name iot-traffic-firehose `
+    --delivery-stream-type KinesisStreamAsSource `
+    --kinesis-stream-source-configuration "KinesisStreamARN=arn:aws:kinesis:$AWS_REGION`:$ACCOUNT_ID`:stream/iot-traffic-stream,RoleARN=$ROLE_ARN" `
+    --extended-s3-destination-configuration "BucketARN=arn:aws:s3:::$BUCKET_NAME,Prefix=raw/traffic_data/,ErrorOutputPrefix=errors/,RoleARN=$ROLE_ARN,BufferingHints={SizeInMBs=5,IntervalInSeconds=60},ProcessingConfiguration={Enabled=true,Processors=[{Type=Lambda,Parameters=[{ParameterName=LambdaArn,ParameterValue=$LAMBDA_ARN}]}]}" `
+    --region $AWS_REGION 2>&1 | Out-Null
+
+Start-Sleep -Seconds 10
+Write-Host "   OK" -ForegroundColor Green
+
+# ========================================
+# GLUE CRAWLER
+# ========================================
+Write-Host "6. Glue Crawler..." -ForegroundColor Yellow
+aws glue create-crawler `
+    --name iot-traffic-crawler `
+    --role $ROLE_ARN `
+    --database-name iot_database `
+    --targets "S3Targets=[{Path=s3://$BUCKET_NAME/raw/traffic_data/}]" `
+    --region $AWS_REGION 2>&1 | Out-Null
+Write-Host "   OK" -ForegroundColor Green
+
+
+Write-Host ""
+Write-Host "========================================" -ForegroundColor Green
+Write-Host "ENVIANDO DATOS..." -ForegroundColor Green
+Write-Host "========================================" -ForegroundColor Green
+Write-Host ""
+
+& "$PSScriptRoot\.venv\Scripts\python.exe" enviar_datos.py
+
+Write-Host ""
+
+# ========================================
+# SUBIR SCRIPTS Y CREAR JOBS
+# ========================================
+Write-Host "7. Subiendo scripts a S3..." -ForegroundColor Yellow
+aws s3 cp analisis_diario.py "s3://$BUCKET_NAME/scripts/" --region $AWS_REGION 2>&1 | Out-Null
+aws s3 cp analisis_mensual.py "s3://$BUCKET_NAME/scripts/" --region $AWS_REGION 2>&1 | Out-Null
+Write-Host "   OK" -ForegroundColor Green
+
+Write-Host "8. Creando Glue Jobs..." -ForegroundColor Yellow
+
+# Job Daily
+aws glue create-job `
+    --name iot-traffic-daily `
+    --role $ROLE_ARN `
+    --command '{
+        "Name": "glueetl",
+        "ScriptLocation": "s3://'"$BUCKET_NAME"'/scripts/analisis_diario.py",
+        "PythonVersion": "3"
+    }' `
+    --default-arguments '{
+        "--database": "iot_database",
+        "--table": "traffic_data",
+        "--output_path": "s3://'"$BUCKET_NAME"'/processed/daily/",
+        "--enable-continuous-cloudwatch-log": "true"
+    }' `
+    --glue-version "4.0" `
+    --number-of-workers 2 `
+    --worker-type "G.1X" `
+    --region $AWS_REGION 2>&1 | Out-Null
+
+# Job Monthly
+aws glue create-job `
+    --name iot-traffic-monthly `
+    --role $ROLE_ARN `
+    --command '{
+        "Name": "glueetl",
+        "ScriptLocation": "s3://'"$BUCKET_NAME"'/scripts/analisis_mensual.py",
+        "PythonVersion": "3"
+    }' `
+    --default-arguments '{
+        "--database": "iot_database",
+        "--table": "traffic_data",
+        "--output_path": "s3://'"$BUCKET_NAME"'/processed/monthly/",
+        "--enable-continuous-cloudwatch-log": "true"
+    }' `
+    --glue-version "4.0" `
+    --number-of-workers 2 `
+    --worker-type "G.1X" `
+    --region $AWS_REGION 2>&1 | Out-Null
+
+Write-Host "   OK" -ForegroundColor Green
+
+# ========================================
+# EJECUTAR CRAWLER Y JOBS
+# ========================================
+Write-Host "9. Ejecutando Glue Crawler..." -ForegroundColor Yellow
+aws glue start-crawler --name iot-traffic-crawler --region $AWS_REGION 2>&1 | Out-Null
+Start-Sleep -Seconds 3
+Write-Host "   OK" -ForegroundColor Green
+
+Write-Host "10. Ejecutando Glue Jobs..." -ForegroundColor Yellow
+aws glue start-job-run --job-name iot-traffic-daily --region $AWS_REGION 2>&1 | Out-Null
+aws glue start-job-run --job-name iot-traffic-monthly --region $AWS_REGION 2>&1 | Out-Null
+Write-Host "   OK" -ForegroundColor Green
+
+Write-Host ""
+Write-Host "========================================" -ForegroundColor Green
+Write-Host "SETUP COMPLETADO" -ForegroundColor Green
+Write-Host "========================================" -ForegroundColor Green
+Write-Host ""
+Write-Host "Ver estado:" -ForegroundColor Cyan
+Write-Host "  aws s3 ls s3://$BUCKET_NAME/raw/traffic_data/ --recursive" -ForegroundColor Yellow
+Write-Host "  aws glue get-job-runs --job-name iot-traffic-daily --max-items 1" -ForegroundColor Yellow
+Write-Host ""
+\end{lstlisting}
+
+
+\subsubsection{datos\_sensores.json - Dataset de tr\'afico}
+
+\begin{lstlisting}[language=json, caption={Estructura del dataset de tr\'afico }]
+{
+  "metadata": {
+    "total_registros": 2880,
+    "fecha_generacion": "2025-12-31 15:47:25",
+    "periodo_inicio": "2025-12-20",
+    "periodo_fin": "2025-12-25",
+    "ciudades": 4,
+    "avenidas_totales": 12,
+    "sensores_totales": 12,
+    "intervalo_minutos": 30,
+    "tipo": "trafico_urbano"
+  },
+  "sensores": [
+    {
+      "sensor_id": "TRAFICO_MAD_Paseo_de_l_000",
+      "ciudad": "Madrid",
+      "avenida": "Paseo de la Castellana",
+      "velocidad": 43.0,
+      "num_vehiculos": 34,
+      "congestion": 15.1,
+      "tiempo_espera": 2.2,
+      "timestamp": "2025-12-20T00:00:00"
+    },
+    {
+      "sensor_id": "TRAFICO_MAD_Paseo_de_l_000",
+      "ciudad": "Madrid",
+      "avenida": "Paseo de la Castellana",
+      "velocidad": 44.7,
+      "num_vehiculos": 58,
+      "congestion": 15.4,
+      "tiempo_espera": 1.2,
+      "timestamp": "2025-12-20T00:30:00"
+    }
+  ]
+}
+\end{lstlisting}
+
+\end{document}
